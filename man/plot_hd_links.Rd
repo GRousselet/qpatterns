@@ -20,14 +20,15 @@ plot_hd_links(
   rect_col = NULL,
   add_lab = FALSE,
   labres = 2,
-  text_size = 5
+  text_size = 5,
+  position = 1
 )
 }
 \arguments{
 \item{p}{A ggplot object returned by \code{\link{plot_scat2}}.
 Used in README to demonstrate the shift function.}
 
-\item{sf}{A shift function for the 2 groups illustrated in p.}
+\item{sf}{A shift function for the two groups to link.}
 
 \item{q_col}{Colour of the bars}
 
@@ -55,6 +56,10 @@ value for the extreme quantiles.}
 \item{labres}{Number of decimales for the labels - default = 2}
 
 \item{text_size}{Size of the labels - default = 5}
+
+\item{position}{Horizontal position of the first group, default 1. The
+second group is one unit to the right. Call again with a different
+position to add links for another adjacent pair.}
 }
 \description{
 Add bars marking quantiles + links between quantiles to ggplot object created

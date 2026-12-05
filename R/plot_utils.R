@@ -73,7 +73,7 @@ plot_mean_bar <- function(p,
 #'
 #' @param p A ggplot object returned by \code{\link{plot_scat2}}.
 #' Used in README to demonstrate the shift function.
-#' @param sf A shift function for the 2 groups illustrated in p.
+#' @param sf A shift function for the two groups to link.
 #' @param q_col Colour of the bars
 #' @param q_width Length of the bars
 #' @param q_size Thickness of the bars, except for the median
@@ -89,6 +89,9 @@ plot_mean_bar <- function(p,
 #' @param add_lab If TRUE, add labels for differences between extreme quantiles - default = FALSE
 #' @param labres Number of decimales for the labels - default = 2
 #' @param text_size Size of the labels - default = 5
+#' @param position Horizontal position of the first group, default 1. The
+#'   second group is one unit to the right. Call again with a different
+#'   position to add links for another adjacent pair.
 #'
 #' @export
 plot_hd_links <- function(p,
@@ -104,8 +107,15 @@ plot_hd_links <- function(p,
                           rect_col = NULL,
                           add_lab = FALSE,
                           labres = 2,
-                          text_size = 5){
+                          text_size = 5,
+                          position = 1){
   
+  if (!is.numeric(position) || length(position) != 1L || !is.finite(position)) {
+    stop("position must be a single finite number")
+  }
+  next_position <- position + 1
+  half_width <- q_width / 2
+
   # extract vectors from shift function -------------------------
   g1 <- sf[[2]]
   g2 <- sf[[3]]
@@ -122,14 +132,15 @@ plot_hd_links <- function(p,
   # plot quantiles and links ---------------------------------------------------
   for (d in 1:qn) {
     # plot quantiles: group / condition 1
-    p <- p + annotate("segment", x = 1 - q_width/2, xend = 1 + 
-                        q_width/2, y = g1[d], yend = g1[d], colour = q_col, linewidth = line_size[d])
+    p <- p + annotate("segment", x = position - half_width, xend = position + half_width,
+                      y = g1[d], yend = g1[d], colour = q_col, linewidth = line_size[d])
     # plot quantiles: group / condition 2
-    p <- p + annotate("segment", x = 2 - q_width/2, xend = 2 + 
-                        q_width/2, y = g2[d], yend = g2[d], colour = q_col, linewidth = line_size[d])
+    p <- p + annotate("segment", x = next_position - half_width,
+                      xend = next_position + half_width, y = g2[d], yend = g2[d],
+                      colour = q_col, linewidth = line_size[d])
     # link quantiles between groups / conditions
-    p <- p + annotate("segment", x = 1 + q_width/2, xend = 2 - 
-                        q_width/2, y = g1[d], yend = g2[d], colour = link_col[diff_sign[d]], 
+    p <- p + annotate("segment", x = position + half_width, xend = next_position - half_width,
+                      y = g1[d], yend = g2[d], colour = link_col[diff_sign[d]],
                       alpha = alpha_seq[deco[d]], linewidth = line_size[d])
   }
   # add rectangle
@@ -140,13 +151,13 @@ plot_hd_links <- function(p,
     if (is.null(rect_col)) {
       rect_col <- "grey30"
     }
-    p <- p + annotate("rect", xmin = 0.4, xmax = 1.25, ymin = g1[1], 
+    p <- p + annotate("rect", xmin = position - 0.6, xmax = position + 0.25, ymin = g1[1],
                       ymax = g1[qn], alpha = rect_alpha)
   }
   # add labels for differences between extreme deciles
   if (add_lab == TRUE) {
     for (d in seq(1, qn, qn - 1)) {
-      p <- p + annotate("label", x = 1.5, y = min(g1[d], g2[d]) + abs(g1[d] - g2[d])/2, label = round(diff[d], labres), fill = link_col[diff_sign[d]], colour = "white", fontface = "bold", alpha = alpha_seq[deco[d]])
+      p <- p + annotate("label", x = position + 0.5, y = min(g1[d], g2[d]) + abs(g1[d] - g2[d])/2, label = round(diff[d], labres), fill = link_col[diff_sign[d]], colour = "white", fontface = "bold", alpha = alpha_seq[deco[d]])
     } # for loop
   } # if add_lab
   p
